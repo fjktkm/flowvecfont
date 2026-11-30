@@ -1,0 +1,67 @@
+[project]
+name = "flowvecfont"
+version = "0.1.0"
+description = "FlowVecFont: Scalable Vector Font Generation via Latent Flow Matching"
+readme = "README.md"
+authors = [{ name = "Takumu Fujioka", email = "fjktkm@gmail.com" }]
+requires-python = ">=3.14"
+dependencies = [
+    "diffusers>=0.40.0",
+    "jsonargparse[signatures]>=4.52.0",
+    "lightning>=2.6.5",
+    "matplotlib>=3.11.1",
+    "seaborn>=0.13.2",
+    "tensorboard>=2.21.0",
+    "torch>=2.13.0",
+    "torch-fidelity>=0.4.0",
+    "torchfont>=0.13.13",
+    "torchmetrics[image]>=1.9.0",
+    "torchvision>=0.28.0",
+    "transformers>=5.16.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["ruff>=0.16.5", "ty>=0.0.75"]
+
+[project.scripts]
+vae = "flowvecfont.vae.cli:main"
+flow-cls = "flowvecfont.flow.cls.cli:main"
+flow-style-ref = "flowvecfont.flow.style_ref.cli:main"
+flow-ref = "flowvecfont.flow.ref.cli:main"
+
+[tool.ruff]
+exclude = ["third_party"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["COM812", "CPY001", "D", "EXE002", "N812", "PLR0913", "PLR0917", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/lit_module.py" = ["TC001", "TC002", "TC003"]
+
+[tool.ty.src]
+exclude = ["third_party"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+torchvision = [
+    { index = "pytorch-cpu", marker = "sys_platform != 'linux'" },
+    { index = "pytorch-cu130", marker = "sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true

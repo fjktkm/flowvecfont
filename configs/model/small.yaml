@@ -1,0 +1,5 @@
+model:
+  d_model: 384
+  nhead: 6
+  dim_feedforward: 1536
+  num_layers: 12

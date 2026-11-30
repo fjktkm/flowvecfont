@@ -1,0 +1,8 @@
+{
+    "recommendations": [
+        "astral-sh.ty",
+        "charliermarsh.ruff",
+        "ms-python.vscode-python-envs",
+        "tamasfe.even-better-toml"
+    ]
+}

@@ -1,0 +1,46 @@
+{
+    "name": "Python (uv)",
+    "image": "ghcr.io/astral-sh/uv:debian",
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2.7.1": {}
+    },
+    "hostRequirements": {
+        "gpu": "optional"
+    },
+    "runArgs": [
+        "--shm-size=16g"
+    ],
+    "mounts": [
+        {
+            "source": "uv",
+            "target": "/home/vscode/.cache/uv",
+            "type": "volume"
+        },
+        {
+            "source": "venv-${devcontainerId}",
+            "target": "${containerWorkspaceFolder}/.venv",
+            "type": "volume"
+        },
+        {
+            "source": "third-party-${devcontainerId}",
+            "target": "${containerWorkspaceFolder}/third_party",
+            "type": "volume"
+        }
+    ],
+    "containerEnv": {
+        "UV_LINK_MODE": "copy"
+    },
+    "onCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.cache .venv third_party",
+    "postCreateCommand": "uv sync",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "astral-sh.ty",
+                "charliermarsh.ruff",
+                "ms-python.vscode-python-envs",
+                "tamasfe.even-better-toml"
+            ]
+        }
+    },
+    "remoteUser": "vscode"
+}

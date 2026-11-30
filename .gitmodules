@@ -1,0 +1,7 @@
+[submodule "third_party/google/fonts"]
+	path = third_party/google/fonts
+	url = https://github.com/google/fonts.git
+	branch = main
+	shallow = true
+	ignore = dirty
+	update = none

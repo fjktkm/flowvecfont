@@ -1,0 +1,186 @@
+from functools import partial
+from typing import TYPE_CHECKING, Literal
+
+from lightning.pytorch import LightningDataModule
+from torch.utils.data import DataLoader, Dataset, Subset
+from torchfont import CodepointData, ElementType, Outline
+from torchfont import transforms as T
+from torchfont.datasets import CodepointDataset
+
+from flowvecfont.common.data import PATTERNS, TEST_SPLITS, split_indices
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from torch import Tensor
+
+
+def get_transform(
+    mode: Literal["train", "eval"],
+    max_len: int = 256,
+) -> T.Compose:
+    if mode == "eval":
+        return T.Compose(
+            [
+                T.LoadGlyph(location="default"),
+                T.QuadToCubic(merge_curves=True),
+                T.NormalizeWinding(),
+                T.NormalizeSubpathStartPoints(),
+                T.NormalizeSubpathOrder(),
+                T.TruncateSubpaths(max_length=max_len),
+            ],
+        )
+
+    return T.Compose(
+        [
+            T.LoadGlyph(location="random"),
+            T.QuadToCubic(merge_curves=True),
+            T.RandomApply(T.RandomSubpathDropout(p=0.1), p=0.3),
+            T.RandomApply(
+                T.RandomChoice(
+                    [
+                        T.Compose(
+                            [
+                                T.RemoveOverlaps(),
+                                T.QuadToCubic(merge_curves=False),
+                            ],
+                        ),
+                        T.Compose(
+                            [
+                                T.RandomRemoveOverlaps(),
+                                T.QuadToCubic(merge_curves=False),
+                            ],
+                        ),
+                    ],
+                ),
+                p=2 / 3,
+            ),
+            T.RandomApply(T.RandomScale(scale_x=(0.8, 1.2), scale_y=(0.8, 1.2))),
+            T.RandomHorizontalFlip(),
+            T.RandomVerticalFlip(),
+            T.RandomApply(
+                T.RandomAffine(degrees=180.0, translate=(0.1, 0.1), shear=10.0),
+                p=0.8,
+            ),
+            T.RandomApply(T.ElasticTransform(alpha=0.08, sigma=0.12), p=0.3),
+            T.RandomApply(T.RandomSplitSegments(split_probability=0.3), p=0.3),
+            T.RandomApply(T.GaussianNoise(sigma=0.005), p=0.3),
+            T.RandomChoice([T.NormalizeWinding(), T.RandomWinding()], p=[0.7, 0.3]),
+            T.RandomChoice(
+                [T.NormalizeSubpathStartPoints(), T.RandomSubpathStartPoints()],
+                p=[0.7, 0.3],
+            ),
+            T.RandomChoice(
+                [T.NormalizeSubpathOrder(), T.RandomSubpathOrder()],
+                p=[0.7, 0.3],
+            ),
+            T.RandomTruncateSubpaths(max_length=max_len),
+        ],
+    )
+
+
+def _collate_fn(
+    batch: Sequence[CodepointData[Outline]],
+    max_len: int,
+) -> tuple[Tensor, Tensor]:
+    first = batch[0].data
+    types = first.types.new_full((len(batch), max_len), ElementType.PAD.value)
+    coords = first.coords.new_zeros((len(batch), max_len, first.coords.size(-1)))
+
+    for i, sample in enumerate(batch):
+        outline = sample.data
+        end = min(outline.num_elements, max_len)
+        types[i, :end] = outline.types[:end]
+        coords[i, :end] = outline.coords[:end]
+
+    return types, coords
+
+
+def get_collate_fn(
+    max_len: int = 256,
+) -> Callable[[Sequence[CodepointData[Outline]]], tuple[Tensor, Tensor]]:
+    return partial(_collate_fn, max_len=max_len)
+
+
+class GoogleFontsDataModule(LightningDataModule):
+    def __init__(
+        self,
+        root: str = "third_party/google/fonts",
+        max_len: int = 256,
+        batch_size: int = 64,
+        num_workers: int = 4,
+        val_split: float = 0.01,
+        test_split: float = 0.01,
+        font_test_split: float = 0.05,
+        char_test_split: float = 0.05,
+        seed: int = 37414078,
+    ) -> None:
+        super().__init__()
+        self.save_hyperparameters()
+
+        self.max_len = max_len
+        self.batch_size = batch_size
+        self.num_workers = num_workers
+
+        train_full = CodepointDataset(
+            root=root,
+            max_length=max_len,
+            patterns=PATTERNS,
+            transform=get_transform("train", max_len),
+        )
+        eval_full = CodepointDataset(
+            root=root,
+            max_length=max_len,
+            patterns=PATTERNS,
+            transform=get_transform("eval", max_len),
+        )
+
+        splits = split_indices(
+            train_full,
+            font_test_split=font_test_split,
+            char_test_split=char_test_split,
+            val_split=val_split,
+            test_split=test_split,
+            seed=seed,
+        )
+        self.train_dataset = Subset(train_full, splits["train"].tolist())
+        self.val_dataset = Subset(eval_full, splits["val"].tolist())
+        self.test_datasets = {
+            name: Subset(eval_full, splits[name].tolist()) for name in TEST_SPLITS
+        }
+        self.save_hyperparameters(
+            {
+                "dataset_len": len(train_full),
+                "train_len": len(self.train_dataset),
+                "val_len": len(self.val_dataset),
+                "test_len": {
+                    name: len(dataset) for name, dataset in self.test_datasets.items()
+                },
+            }
+        )
+
+    def _dataloader(
+        self, dataset: Dataset, *, shuffle: bool, drop_last: bool = False
+    ) -> DataLoader:
+        return DataLoader(
+            dataset,
+            batch_size=self.batch_size,
+            shuffle=shuffle,
+            drop_last=drop_last,
+            num_workers=self.num_workers,
+            pin_memory=True,
+            persistent_workers=self.num_workers > 0,
+            collate_fn=get_collate_fn(self.max_len),
+        )
+
+    def train_dataloader(self) -> DataLoader:
+        return self._dataloader(self.train_dataset, shuffle=True, drop_last=True)
+
+    def val_dataloader(self) -> DataLoader:
+        return self._dataloader(self.val_dataset, shuffle=False)
+
+    def test_dataloader(self) -> list[DataLoader]:
+        return [
+            self._dataloader(self.test_datasets[name], shuffle=False)
+            for name in TEST_SPLITS
+        ]
