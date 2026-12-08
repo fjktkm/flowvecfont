@@ -4,6 +4,7 @@ FlowVecFont: Scalable Vector Font Generation via Latent Flow Matching
 
 - Paper: [arXiv](https://arxiv.org/abs/2611.32327)
 - Code: [GitHub](https://github.com/fjktkm/flowvecfont)
+- Models: [Hugging Face](https://huggingface.co/collections/fjktkm/flowvecfont-6b17db796ea96ef8e28d1351)
 
 Our main contributions are:
 
