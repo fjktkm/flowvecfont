@@ -12,13 +12,14 @@ from torch.optim import AdamW
 from flowvecfont.flow.ref.data import TEST_SPLITS
 from flowvecfont.flow.ref.model import Flow
 from flowvecfont.vae.lit_module import LitVAE
+from flowvecfont.vae.model import VAE
 
 
 class LitFlow(LightningModule):
     def __init__(
         self,
         *,
-        vae_checkpoint: str | Path,
+        vae_checkpoint: str | Path | dict[str, int],
         d_model: int,
         nhead: int,
         dim_feedforward: int,
@@ -30,12 +31,28 @@ class LitFlow(LightningModule):
         num_train_timesteps: int = 1000,
     ) -> None:
         super().__init__()
-        vae_checkpoint = str(vae_checkpoint)
         self.save_hyperparameters()
+        if isinstance(vae_checkpoint, dict):
+            self.vae = VAE(**vae_checkpoint)
+        else:
+            self.vae = LitVAE.load_from_checkpoint(
+                vae_checkpoint, map_location="cpu", compile_model=False
+            ).model
+            config = self.vae.encoder.transformer.config
+            self.save_hyperparameters(
+                {
+                    "vae_checkpoint": {
+                        "d_model": self.vae.d_model,
+                        "nhead": config.num_attention_heads,
+                        "dim_feedforward": config.intermediate_size,
+                        "num_layers": config.num_hidden_layers,
+                        "max_len": self.vae.max_len,
+                        "num_latent_tokens": self.vae.num_latent_tokens,
+                        "latent_dim": self.vae.latent_dim,
+                    },
+                },
+            )
 
-        self.vae = LitVAE.load_from_checkpoint(
-            vae_checkpoint, map_location="cpu", compile_model=False
-        ).model
         self.vae.requires_grad_(requires_grad=False)
         self.vae.eval()
 
