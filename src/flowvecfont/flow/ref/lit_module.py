@@ -19,7 +19,7 @@ class LitFlow(LightningModule):
     def __init__(
         self,
         *,
-        vae_checkpoint: str | Path | dict[str, int],
+        vae_checkpoint: str | Path | dict[str, int] | None = None,
         d_model: int,
         nhead: int,
         dim_feedforward: int,
@@ -31,7 +31,10 @@ class LitFlow(LightningModule):
         num_train_timesteps: int = 1000,
     ) -> None:
         super().__init__()
-        self.save_hyperparameters()
+        if vae_checkpoint is None:
+            msg = "vae_checkpoint is required unless loading from a checkpoint"
+            raise ValueError(msg)
+        self.save_hyperparameters(ignore=["compile_model", "compile_mode"])
         if isinstance(vae_checkpoint, dict):
             self.vae = VAE(**vae_checkpoint)
         else:

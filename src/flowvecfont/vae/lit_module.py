@@ -25,7 +25,7 @@ class LitVAE(LightningModule):
         compile_mode: str = "max-autotune",
     ) -> None:
         super().__init__()
-        self.save_hyperparameters()
+        self.save_hyperparameters(ignore=["compile_model", "compile_mode"])
         self.model = VAE(
             d_model=d_model,
             nhead=nhead,
