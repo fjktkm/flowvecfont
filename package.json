@@ -1,0 +1,15 @@
+{
+    "name": "flowvecfont-site",
+    "private": true,
+    "scripts": {
+        "dev": "vitepress dev",
+        "build": "vitepress build",
+        "preview": "vitepress preview"
+    },
+    "devDependencies": {
+        "vitepress": "1.6.4"
+    },
+    "dependencies": {
+        "medium-zoom": "1.1.2"
+    }
+}

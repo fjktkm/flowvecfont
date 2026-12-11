@@ -1,0 +1,24 @@
+{
+  "features": {
+    "ghcr.io/fjktkm/devcontainer-features/claude-persistence:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/fjktkm/devcontainer-features/claude-persistence@sha256:198be8988c6e3e08458b5a8f594701e4b100d9df2a0a6cef33d8e5a6afbb5403",
+      "integrity": "sha256:198be8988c6e3e08458b5a8f594701e4b100d9df2a0a6cef33d8e5a6afbb5403"
+    },
+    "ghcr.io/fjktkm/devcontainer-features/codex-persistence:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/fjktkm/devcontainer-features/codex-persistence@sha256:9bfe3479daf404a714c56aa5819426aca3950fb2893337853986e39d97195ed2",
+      "integrity": "sha256:9bfe3479daf404a714c56aa5819426aca3950fb2893337853986e39d97195ed2"
+    },
+    "ghcr.io/fjktkm/devcontainer-features/gemini-persistence:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/fjktkm/devcontainer-features/gemini-persistence@sha256:5aeab8bfa643f171ad6d218a8f10a93e6606762d3fcfeb8261756b434fc13450",
+      "integrity": "sha256:5aeab8bfa643f171ad6d218a8f10a93e6606762d3fcfeb8261756b434fc13450"
+    },
+    "ghcr.io/fjktkm/devcontainer-features/github-cli-persistence:1": {
+      "version": "1.0.0",
+      "resolved": "ghcr.io/fjktkm/devcontainer-features/github-cli-persistence@sha256:75007aa2f9f6aeeface643ed33d4b42d7c1b9ffe345068bfbc8999628c588b2a",
+      "integrity": "sha256:75007aa2f9f6aeeface643ed33d4b42d7c1b9ffe345068bfbc8999628c588b2a"
+    }
+  }
+}

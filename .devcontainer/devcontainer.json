@@ -1,0 +1,13 @@
+{
+    "name": "Node.js",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:5-24-bookworm",
+    "mounts": [
+        {
+            "source": "node_modules-${devcontainerId}",
+            "target": "${containerWorkspaceFolder}/node_modules",
+            "type": "volume"
+        }
+    ],
+    "onCreateCommand": "sudo chown node:node node_modules",
+    "postCreateCommand": "npm ci"
+}
