@@ -57,7 +57,7 @@ Fonts are natively represented as vector outlines. Many existing studies on vect
 
 <div class="figure-gallery wide-gallery">
     <ZoomFigure src="/figures/table-2.svg" alt="Prior methods compared by approach, character coverage, vector output, bitmap use, and pretraining" :width="2008" :height="792">
-        Table 2 · Comparison of vector graphics and font generation methods. Red, amber, and green coverage markers indicate fewer than 1K, 1K–10K, and at least 10K characters, respectively.
+        Table 2 · Comparison of vector graphics and font generation methods.
     </ZoomFigure>
 </div>
 
@@ -65,19 +65,19 @@ Fonts are natively represented as vector outlines. Many existing studies on vect
 
 <div class="figure-gallery method-gallery">
     <ZoomFigure src="/figures/method-vae.svg" alt="Transformer VAE encoder, bottleneck, and decoder for vector outlines" :width="612" :height="984">
-        Figure 1a · VAE. Vector outlines are encoded into fixed-length latents and reconstructed.
+        Figure 1a · The VAE reconstructs glyph outlines from a fixed number of latent tokens.
     </ZoomFigure>
     <ZoomFigure src="/figures/method-cls.svg" alt="Flow Transformer conditioned on character and font class labels" :width="592" :height="520">
-        Figure 1b · CLS. Character and font class labels.
+        Figure 1b · CLS uses character and font labels to guide glyph generation.
     </ZoomFigure>
     <ZoomFigure src="/figures/method-str.svg" alt="Flow Transformer conditioned on a character class label and style reference glyphs" :width="652" :height="520">
-        Figure 1c · STR. A character class label and style reference glyphs.
+        Figure 1c · STR uses a character label and style reference glyphs.
     </ZoomFigure>
     <ZoomFigure src="/figures/method-ref.svg" alt="Flow Transformer conditioned on character and style reference glyphs" :width="744" :height="524">
-        Figure 1d · REF. Character and style reference glyphs.
+        Figure 1d · REF uses reference glyphs to specify both character and style.
     </ZoomFigure>
     <ZoomFigure src="/figures/command-embedding.svg" alt="Drawing command types and coordinate vectors combine into command tokens" :width="976" :height="500">
-        Figure 2 · Drawing command embedding. Command type and coordinate embeddings are added to form each token.
+        Figure 2 · Command type and coordinate embeddings are summed to form a token.
     </ZoomFigure>
 </div>
 
@@ -85,16 +85,16 @@ Fonts are natively represented as vector outlines. Many existing studies on vect
 
 <div class="figure-gallery results-gallery">
     <ZoomFigure src="/figures/generation.svg" alt="VAE reconstructions and generated glyph outlines by model size and conditioning strategy" :width="976" :height="1288">
-        Figure 3 · VAE reconstructions and generated glyphs across model sizes and conditioning strategies. Blue shows target outlines and orange shows model outputs.
+        Figure 3 · Target outlines (blue) and reconstructed or generated outlines (orange).
     </ZoomFigure>
     <ZoomFigure src="/figures/scaling.svg" alt="FID decreases as training compute increases for each conditioning strategy" :width="940" :height="600">
-        Figure 4 · FID versus estimated training compute across model sizes and conditioning strategies.
+        Figure 4 · FID decreases with training compute across all conditioning strategies.
     </ZoomFigure>
     <ZoomFigure src="/figures/comparison.svg" alt="Latin glyph outlines from DeepVecFont-v2, DesigNet, VecGlypher, and FlowVecFont" :width="976" :height="464">
-        Figure 6 · Qualitative comparison on Latin glyphs from unseen fonts. Blue shows target outlines and orange shows generated outlines.
+        Figure 6 · Generated outlines (orange) and target outlines (blue) for unseen fonts.
     </ZoomFigure>
     <ZoomFigure src="/figures/table-6.svg" alt="Quantitative comparison of DeepVecFont-v2, DesigNet, VecGlypher, and FlowVecFont on unseen fonts" :width="972" :height="300">
-        Table 6 · Comparison on 3,170 Latin glyphs from 74 unseen Google Fonts faces. Quality metrics use outlines normalized to each glyph’s bounding box.
+        Table 6 · Four methods are evaluated on 3,170 Latin glyphs from 74 unseen fonts.
     </ZoomFigure>
 </div>
 
