@@ -22,6 +22,9 @@ hero:
     - theme: alt
       text: Hugging Face
       link: https://huggingface.co/collections/fjktkm/flowvecfont-6b17db796ea96ef8e28d1351
+    - theme: alt
+      text: TorchFont
+      link: https://github.com/torchfont/torchfont
 features:
   - title: Pure Vector
     icon: "✒️"
